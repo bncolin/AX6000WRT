@@ -56,6 +56,7 @@ jobs:
           REPO_URL: ${{ matrix.repo_url }}
           REPO_BRANCH: ${{ matrix.repo_branch }}
         run: |
+          git clone https://github.com/bncolin/AX6000WRT.git && mv ./AX6000WRT/* ./ && rm -rf ./AX6000WRT
           git clone --depth 1 $REPO_URL -b $REPO_BRANCH openwrt-${{ matrix.soc }}
           cd openwrt-${{ matrix.soc }}
           if [ -n "${{ matrix.source_commit }}" ]; then
