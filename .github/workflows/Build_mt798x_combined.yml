@@ -4,7 +4,7 @@ on:
   repository_dispatch:
   workflow_dispatch:
   schedule:
-    - cron: '10 23 * * 4'
+    - cron: '0 21 * * 5'
 
 jobs:
   build:
@@ -15,16 +15,6 @@ jobs:
       matrix:
         include:
           # ───────────── 5.4 kernel ─────────────
-          - soc: "mt7981"
-            kernel: "5.4"
-            config_file: "./configs/ARM/mt798x/mt7981.config"
-            config_name: "mt7981.config"
-            description: "AE86Wrt-MT7981"
-            type: "standard"
-            repo_url: "https://github.com/xiangfeidexiaohuo/mt798x-wrt"
-            repo_branch: "n60pro"
-            pre_script: "op1.sh"
-            post_script: "op2.sh"
 
           - soc: "mt7986"
             kernel: "5.4"
@@ -39,31 +29,7 @@ jobs:
 
 
           # ───────────── 6.6 kernel ─────────────
-          - soc: "filogic"
-            kernel: "6.6"
-            config_file: "./configs/ARM/mt798x/7981_66.config"
-            config_name: "7981_66.config"
-            description: "AE86Wrt-MT7981"
-            type: "7981_66"
-            repo_url: "https://github.com/padavanonly/immortalwrt-mt798x-6.6"
-            repo_branch: "openwrt-24.10-6.6"
-            pre_script: "imm1.sh"
-            post_script: "imm2.sh"
 
-          - soc: "7dr7299"
-            kernel: "6.6"
-            config_file: "./configs/ARM/mt798x/7dr7299.config"
-            config_name: "7dr7299.config"
-            description: "AE86Wrt-7DR7299"
-            type: "7dr7299"
-            repo_url: "https://github.com/padavanonly/immortalwrt-mt798x-6.6"
-            repo_branch: "mt798x-mt799x-6.6-mtwifi"
-            # 与已知良好的 TL-7DR7299 固件保持一致的源码版本 (r1-6b7374feb)
-            source_commit: "6b7374feb2c7e4b0a9486333578f2b8950008840"
-            # 先以源码树自带 defconfig 为底，再叠加本项目配置
-            base_config: "defconfig/mt7988_mt7992.config"
-            pre_script: "7299_1.sh"
-            post_script: "7299_2.sh"
 
     steps:
       - name: Clone Repository
@@ -72,7 +38,7 @@ jobs:
       - name: Free disk space
         uses: xiangfeidexiaohuo/actions@free-disk
         with:
-          build-mount-path: /home/runner/work/AE86Wrt/AE86Wrt
+          build-mount-path: ${{ github.workspace }}
 
       - name: Initialization environment
         env:
@@ -90,7 +56,6 @@ jobs:
           REPO_URL: ${{ matrix.repo_url }}
           REPO_BRANCH: ${{ matrix.repo_branch }}
         run: |
-          git clone https://github.com/xiangfeidexiaohuo/AE86Wrt.git && mv ./AE86Wrt/* ./ && rm -rf ./AE86Wrt
           git clone --depth 1 $REPO_URL -b $REPO_BRANCH openwrt-${{ matrix.soc }}
           cd openwrt-${{ matrix.soc }}
           if [ -n "${{ matrix.source_commit }}" ]; then
