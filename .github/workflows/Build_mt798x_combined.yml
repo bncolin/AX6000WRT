@@ -4,7 +4,7 @@ on:
   repository_dispatch:
   workflow_dispatch:
   schedule:
-    - cron: '11 20 * * 5'
+    - cron: '17 20 * * 5'
 
 jobs:
   build:
